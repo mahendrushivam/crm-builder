@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CRM Builder — Design mocks (Guidelines, Versioning, Team & Access)</title>
+<!--
+  Static, low-dependency design mocks. Open in any browser.
+  Visual language deliberately mirrors Ant Design v5 (the app's existing component library)
+  so every element maps to an existing antd component (Layout.Sider, Table, Tag, Tabs, Drawer,
+  Modal, Timeline, Progress, Select, Segmented, Steps, Alert...). Only the theme tokens change.
+-->
+<style>
+  :root {
+    --primary: #2f54eb;          /* antd geekblue-6 → proposed colorPrimary token */
+    --primary-hover: #1d39c4;
+    --primary-bg: #f0f5ff;
+    --primary-border: #adc6ff;
+    --text: #1f2329;
+    --text-2: #4e5969;
+    --muted: #86909c;
+    --border: #e5e6eb;
+    --border-2: #f0f1f4;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --green: #00a870;   --green-bg: #e8fff3;  --green-border:#a6e9c9;
+    --amber: #d46b08;   --amber-bg: #fff7e8;  --amber-border:#ffd591;
+    --red: #d92d20;     --red-bg: #fff1f0;    --red-border:#ffccc7;
+    --purple: #722ed1;  --purple-bg:#f9f0ff;  --purple-border:#d3adf7;
+    --radius: 8px;
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    --shadow-lg: 0 12px 32px rgba(16,24,40,.16), 0 2px 6px rgba(16,24,40,.08);
+  }
+  /* Map typographic punctuation to a Latin face so CJK fallback fonts don't render it full-width */
+  @font-face { font-family: "LatinPunct"; src: local("Liberation Sans"); unicode-range: U+2013-2014, U+2018-201F, U+2026, U+2022, U+2192, U+2212, U+00B7, U+22EF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "LatinPunct", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Noto Sans CJK SC", "Liberation Sans", Arial, sans-serif;
+    font-size: 14px; color: var(--text); background: #dfe3ea; -webkit-font-smoothing: antialiased;
+  }
+  .frame { width: 1440px; margin: 0 auto 48px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+  .frame-title { height: 44px; display:flex; align-items:center; gap:12px; padding: 0 20px; background:#111827; color:#e5e7eb; font-size:13px; }
+  .frame-title b { color:#fff; font-weight:600; }
+  .frame-title .pill { background:#374151; color:#d1d5db; border-radius:999px; padding:2px 10px; font-size:12px; }
+  .frame-title .ms { margin-left:auto; background:#4338ca; color:#fff; border-radius:999px; padding:2px 10px; font-size:12px; }
+  .screen { width: 1440px; height: 900px; display: flex; background: var(--bg); overflow: hidden; position: relative; }
+
+  /* ---------- Sidebar ---------- */
+  .sider { width: 232px; flex: none; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+  .ws { margin: 14px 12px 8px; padding: 9px 8px; border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; gap: 10px; }
+  .ws-logo { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg,#2f54eb,#722ed1); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+  .ws-name { font-weight: 600; font-size: 14px; line-height: 1.2; }
+  .ws-sub { white-space: nowrap; font-size: 11.5px; color: var(--muted); }
+  .nav { padding: 4px 12px; flex: 1; }
+  .nav-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; padding: 14px 10px 6px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text-2); margin-bottom: 2px; font-size: 14px; }
+  .nav-item svg { width: 17px; height: 17px; }
+  .nav-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+  .nav-item .count { margin-left: auto; background: var(--red); color: #fff; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 0 7px; line-height: 18px; }
+  .nav-item .count.grey { background: var(--border-2); color: var(--text-2); }
+  .sider-foot { border-top: 1px solid var(--border); padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .sider-foot .who { line-height: 1.25; min-width: 0; flex: 1; }
+  .sider-foot .who div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sider-foot .who div:first-child { font-weight: 600; font-size: 13px; }
+  .sider-foot .who div:last-child { font-size: 12px; color: var(--muted); }
+
+  /* ---------- Main / header ---------- */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar { height: 56px; flex: none; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; }
+  .crumbs { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  .crumbs b { color: var(--text); font-weight: 500; }
+  .crumbs svg { width: 14px; height: 14px; }
+  .gsearch { margin-left: auto; width: 340px; height: 34px; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--muted); background: #fafbfc; font-size: 13px; }
+  .gsearch svg { width: 15px; height: 15px; }
+  .kbd { margin-left: auto; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; font-size: 11px; padding: 0 5px; color: var(--muted); background:#fff; }
+  .iconbtn { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: var(--text-2); position: relative; border: 1px solid transparent; }
+  .iconbtn svg { width: 18px; height: 18px; }
+  .iconbtn .dot { position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
+  .content { flex: 1; padding: 24px 28px; overflow: hidden; }
+
+  /* ---------- Primitives ---------- */
+  .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #fff; flex: none; }
+  .avatar.sm { width: 24px; height: 24px; font-size: 10.5px; }
+  .avatar.lg { width: 40px; height: 40px; font-size: 15px; }
+  .a1{background:#2f54eb}.a2{background:#13a8a8}.a3{background:#d46b08}.a4{background:#722ed1}.a5{background:#c41d7f}.a6{background:#389e0d}.a7{background:#8c8c8c}
+  .btn { height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 0 rgba(47,84,235,.12); }
+  .btn.danger { color: var(--red); border-color: var(--red-border); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; border-radius: 6px; }
+  .btn.sm svg { width: 14px; height: 14px; }
+  .btn.link { border: none; background: none; color: var(--primary); padding: 0; height: auto; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); background: #fafafa; color: var(--text-2); white-space: nowrap; }
+  .tag svg { width: 12px; height: 12px; }
+  .tag.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+  .tag.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+  .tag.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+  .tag.blue { background: var(--primary-bg); color: var(--primary); border-color: var(--primary-border); }
+  .tag.purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+  .tag.plain { background: transparent; }
+  .dotlabel { display:inline-flex; align-items:center; gap:6px; font-size:13px; }
+  .dotlabel i { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+  .card-h { padding: 14px 18px; border-bottom: 1px solid var(--border-2); display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .card-h .sub { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .card-b { padding: 16px 18px; }
+  .muted { color: var(--muted); }
+  .sm-text { font-size: 12.5px; }
+  .h1 { font-size: 22px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+  .page-h { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+  .page-h .desc { color: var(--muted); margin-top: 4px; font-size: 13.5px; }
+  .page-h .actions { margin-left: auto; display: flex; gap: 8px; }
+  .input { white-space: nowrap; overflow: hidden; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--muted); font-size: 13.5px; }
+  .input svg { width: 15px; height: 15px; }
+  .input.focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47,84,235,.12); color: var(--text); }
+  .select::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translateY(-3px); }
+  .label { font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+  .label .req { color: var(--red); margin-left: 2px; }
+  .help { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .progress { height: 6px; border-radius: 999px; background: var(--border-2); overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+  .progress.amber > i { background: #fa8c16; }
+  .progress.blue > i { background: var(--primary); }
+  .divider { height: 1px; background: var(--border-2); margin: 14px 0; }
+  .switch { width: 36px; height: 20px; border-radius: 999px; background: var(--primary); position: relative; flex: none; }
+  .switch::after { content:""; position:absolute; top:2px; right:2px; width:16px; height:16px; border-radius:50%; background:#fff; }
+  .switch.off { background: #c9cdd4; } .switch.off::after { right: auto; left: 2px; }
+  .checkbox { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #c9cdd4; background: #fff; display: inline-grid; place-items: center; flex: none; }
+  .checkbox.on { background: var(--primary); border-color: var(--primary); }
+  .checkbox.on::after { content: ""; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); }
+  .radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #c9cdd4; background: #fff; flex: none; display: inline-grid; place-items: center; }
+  .radio.on { border-color: var(--primary); }
+  .radio.on::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+  .tab { padding: 10px 0; color: var(--text-2); font-weight: 500; display: flex; gap: 7px; align-items: center; position: relative; }
+  .tab .n { background: var(--border-2); color: var(--text-2); border-radius: 999px; font-size: 11.5px; padding: 0 7px; line-height: 18px; }
+  .tab.active { color: var(--primary); }
+  .tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); border-radius: 2px; }
+  .tab.active .n { background: var(--primary-bg); color: var(--primary); }
+  .alert { border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; border: 1px solid; }
+  .alert svg { width: 18px; height: 18px; flex: none; }
+  .alert.warn { background: var(--amber-bg); border-color: var(--amber-border); }
+  .alert.warn svg { color: #fa8c16; }
+  .alert.info { background: var(--primary-bg); border-color: var(--primary-border); }
+  .alert.info svg { color: var(--primary); }
+  .alert .t { font-weight: 600; }
+  .alert .d { color: var(--text-2); font-size: 13px; margin-top: 1px; }
+
+  /* ---------- Table ---------- */
+  table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+  table.t th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 10px 14px; background: #fafbfc; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.t td { white-space: nowrap; padding: 12px 14px; border-bottom: 1px solid var(--border-2); vertical-align: middle; }
+  table.t tr.sel td { background: #f7f9ff; }
+  table.t tr:last-child td { border-bottom: none; }
+  .doc { display: flex; gap: 12px; align-items: center; }
+  .fileicon { width: 32px; height: 38px; border-radius: 5px; flex: none; position: relative; display: grid; place-items: end center; padding-bottom: 5px; font-size: 8.5px; font-weight: 700; color: #fff; }
+  .fileicon.pdf { background: #e5484d; } .fileicon.doc { background: #2f6fed; } .fileicon.md { background: #4e5969; } .fileicon.xls{background:#1f9d55}
+  .fileicon::before { content: ""; position: absolute; top: 0; right: 0; width: 9px; height: 9px; background: rgba(255,255,255,.45); border-bottom-left-radius: 4px; }
+  .doc .name { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .doc .meta { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; align-items: center; }
+  .doc .meta svg { width: 11px; height: 11px; }
+  .pager { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border-2); color: var(--muted); font-size: 13px; }
+  .pages { display: flex; gap: 6px; }
+  .pages span { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; border: 1px solid transparent; color: var(--text-2); }
+  .pages span.on { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+  /* ---------- Overlays ---------- */
+  .scrim { position: absolute; inset: 0; background: rgba(17,24,39,.45); z-index: 5; }
+  .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; background: #fff; z-index: 6; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
+  .drawer-h, .modal-h { padding: 18px 22px; border-bottom: 1px solid var(--border-2); display: flex; align-items: center; gap: 10px; }
+  .drawer-h .ttl, .modal-h .ttl { font-size: 16px; font-weight: 650; }
+  .drawer-b { padding: 20px 22px; flex: 1; overflow: hidden; }
+  .drawer-f, .modal-f { padding: 14px 22px; border-top: 1px solid var(--border-2); display: flex; gap: 8px; align-items: center; }
+  .modal { position: absolute; z-index: 6; left: 50%; top: 70px; transform: translateX(-50%); width: 640px; background: #fff; border-radius: 14px; box-shadow: var(--shadow-lg); }
+  .modal-b { padding: 20px 22px; }
+  .x { margin-left: auto; color: var(--muted); }
+  .x svg { width: 18px; height: 18px; }
+  .dropzone { border: 1.5px dashed #c9cdd4; border-radius: 12px; background: #fafbfc; padding: 22px; text-align: center; }
+  .dropzone svg { width: 26px; height: 26px; color: var(--primary); }
+  .choice { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start; }
+  .choice.on { border-color: var(--primary); background: #f7f9ff; box-shadow: 0 0 0 3px rgba(47,84,235,.08); }
+  .choice .ct { font-weight: 600; font-size: 13.5px; }
+  .choice .cd { font-size: 12.5px; color: var(--text-2); margin-top: 2px; line-height: 1.45; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #f2f3f5; border-radius: 6px; padding: 3px 6px 3px 8px; font-size: 13px; color: var(--text); }
+  .chip svg { width: 12px; height: 12px; color: var(--muted); }
+  .chip.bad { background: var(--red-bg); color: var(--red); }
+
+  /* ---------- Misc layout helpers ---------- */
+  .row { display: flex; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .grow { flex: 1; min-width: 0; }
+  .between { display: flex; justify-content: space-between; align-items: center; }
+  .center { display: flex; align-items: center; gap: 8px; }
+  .kv { display: grid; grid-template-columns: 104px 1fr; row-gap: 12px; font-size: 13.5px; }
+  .kv > div:nth-child(odd) { color: var(--muted); }
+  .stat { padding: 16px 18px; }
+  .stat .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+  .list-item { display: flex; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--border-2); }
+  .list-item:last-child { border-bottom: none; }
+  .pdf-page { background: #fff; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,.06); border-radius: 4px; padding: 40px 46px; }
+  .skel { height: 8px; background: #eceef2; border-radius: 4px; margin-bottom: 10px; }
+  .ring { width: 100px; height: 100px; border-radius: 50%; display: grid; place-items: center; }
+  .ring > div { width: 80px; height: 80px; border-radius: 50%; background: #fff; display: grid; place-items: center; text-align: center; }
+  .pin { position:absolute; z-index: 9; width: 24px; height: 24px; border-radius: 50%; background: #ff4d4f; color: #fff; font-weight: 700; font-size: 12.5px; display: grid; place-items: center; box-shadow: 0 0 0 3px rgba(255,77,79,.25); }
+
+  /* timeline */
+  .tl { position: relative; }
+  .tl-item { display: flex; gap: 16px; position: relative; padding-bottom: 14px; }
+  .tl-item::before { content: ""; position: absolute; left: 11px; top: 26px; bottom: 0; width: 2px; background: var(--border); }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #fff; border: 2px solid var(--border); z-index: 1; margin-top: 14px; }
+  .tl-dot.pub { border-color: var(--green); background: var(--green); }
+  .tl-dot.pub::after { content: ""; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); }
+  .tl-dot.draft { border-color: var(--amber); border-style: dashed; }
+  .tl-dot.old { border-color: #c9cdd4; }
+  .tl-card { flex: 1; border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 14px 16px; }
+  .tl-card.current { border-color: var(--green-border); box-shadow: 0 0 0 3px rgba(0,168,112,.07); }
+  .tl-card.draft { border-style: dashed; border-color: #ffc069; background: #fffcf5; }
+  .vnum { font-weight: 700; font-size: 15px; }
+
+  /* diff */
+  .diff { font-family: "DejaVu Sans Mono", ui-monospace, Menlo, monospace; font-size: 12.5px; line-height: 1.75; }
+  .diff div { padding: 0 12px; white-space: pre-wrap; }
+  .diff .del { background: #fff1f0; color: #a8071a; }
+  .diff .add { background: #e8fff3; color: #006d48; }
+  .diff .ln { color: #b0b6c0; display: inline-block; width: 26px; }
+  .diff mark.d { background: #ffccc7; color: inherit; border-radius: 2px; }
+  .diff mark.a { background: #a6e9c9; color: inherit; border-radius: 2px; }
+
+  /* matrix */
+  table.t.wrap td { white-space: normal; }
+  .matrix td, .matrix th { text-align: center; }
+  .matrix td:first-child, .matrix th:first-child { text-align: left; }
+  .yes { color: var(--green); } .no { color: #c9cdd4; }
+  .yes svg, .no svg { width: 16px; height: 16px; }
+  table.t.matrix td { padding-top: 8px; padding-bottom: 8px; }
+  table.t.matrix th, table.t.matrix td { padding-left: 10px; padding-right: 10px; }
+  .grp td { background: #fafbfc; font-weight: 600; font-size: 12px; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; padding-top: 8px !important; padding-bottom: 8px !important; }
+
+  /* auth pages */
+  .auth { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .auth-left { background: linear-gradient(150deg,#1d39c4 0%, #2f54eb 45%, #722ed1 100%); color: #fff; padding: 56px; display: flex; flex-direction: column; }
+  .auth-right { background: #fff; display: grid; place-items: center; }
+
+  /* phone */
+  .phone { width: 390px; height: 800px; border-radius: 44px; background: #111; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); flex: none; }
+  .phone-in { width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; position: relative; }
+  .status { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-size: 13px; font-weight: 600; background: #fff; }
+  .m-top { height: 52px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .m-tabbar { height: 68px; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: flex-start; padding-top: 10px; margin-top: auto; }
+  .m-tabbar div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); position: relative; }
+  .m-tabbar div.on { color: var(--primary); font-weight: 600; }
+  .m-tabbar svg { width: 21px; height: 21px; }
+  .m-tabbar .b { position: absolute; top: -4px; right: 2px; background: var(--red); color: #fff; font-size: 10px; border-radius: 999px; padding: 0 5px; line-height: 15px; }
+
+  svg.i { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/* ======================================================================
+   Icons (Feather-style strokes; in the app these map to @ant-design/icons)
+   ====================================================================== */
+const P = {
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  settings: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  checkc: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  down: '<polyline points="6 9 12 15 18 9"/>',
+  right: '<polyline points="9 18 15 12 9 6"/>',
+  left: '<polyline points="15 18 9 12 15 6"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  restore: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  compare: '<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/>',
+  mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  warn: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  menu: '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+  key: '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
+  send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  archive: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
+  slash: '<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',
+};
+const I = (n, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}>${P[n]}</svg>`;
+
+/* ======================================================================
+   Shared shell
+   ====================================================================== */
+const PEOPLE = {
+  alex:   { name: 'Alex Morgan', email: 'alex@acme.com',   init: 'AM', c: 'a1', role: 'Admin' },
+  sam:    { name: 'Sam Lee',     email: 'sam@acme.com',    init: 'SL', c: 'a2', role: 'Admin' },
+  jordan: { name: 'Jordan Diaz', email: 'jordan@acme.com', init: 'JD', c: 'a3', role: 'Editor' },
+  priya:  { name: 'Priya Shah',  email: 'priya@acme.com',  init: 'PS', c: 'a4', role: 'Viewer' },
+};
+const av = (p, size = '') => `<div class="avatar ${size} ${PEOPLE[p].c}">${PEOPLE[p].init}</div>`;
+
+function sider(active, who, invited = 3) {
+  const admin = ['alex', 'sam'].includes(who);
+  const editor = admin || who === 'jordan';
+  const item = (key, icon, label, extra = '') =>
+    `<div class="nav-item ${active === key ? 'active' : ''}">${I(icon)}<span>${label}</span>${extra}</div>`;
+  return `
+  <aside class="sider">
+    <div class="ws">
+      <div class="ws-logo">A</div>
+      <div><div class="ws-name">Acme Inc</div><div class="ws-sub">Company workspace</div></div>
+      <span style="margin-left:auto;color:var(--muted)">${I('down','width="16" height="16"')}</span>
+    </div>
+    <nav class="nav">
+      ${item('home', 'home', 'Home', who === 'priya' ? '<span class="count">3</span>' : '')}
+      <div class="nav-label">Company</div>
+      ${item('guidelines', 'file', 'Guidelines', who !== 'priya' ? '<span class="count">2</span>' : '')}
+      ${admin ? item('team', 'users', 'Team', `<span class="count grey">${invited} invited</span>`) : ''}
+      ${admin ? item('access', 'shield', 'Roles & access') : ''}
+      ${admin ? item('activity', 'activity', 'Activity') : ''}
+      ${admin ? item('settings', 'settings', 'Settings') : ''}
+    </nav>
+    <div class="sider-foot">
+      ${av(who)}
+      <div class="who"><div>${PEOPLE[who].name}</div><div>${PEOPLE[who].role} · ${PEOPLE[who].email}</div></div>
+      <span style="color:var(--muted)">${I('more','width="16" height="16"')}</span>
+    </div>
+  </aside>`;
+}
+
+function topbar(crumbs) {
+  const parts = crumbs.map((c, i) => (i === crumbs.length - 1 ? `<b>${c}</b>` : `<span>${c}</span>${I('right')}`)).join('');
+  return `
+  <header class="topbar">
+    <div class="crumbs">${parts}</div>
+    <div class="gsearch">${I('search')}<span>Search guidelines, people…</span><span class="kbd">⌘ K</span></div>
+    <div class="iconbtn">${I('bell')}<span class="dot"></span></div>
+  </header>`;
+}
+
+function shell({ active, who, crumbs, body, overlay = '', invited }) {
+  return `<div class="screen">${sider(active, who, invited)}<div class="main">${topbar(crumbs)}<div class="content">${body}</div></div>${overlay}</div>`;
+}
+
+function frame(id, num, title, persona, milestone, inner) {
+  return `<section class="frame" id="${id}">
+    <div class="frame-title"><b>Mock ${num}</b><span>${title}</span><span class="pill">${persona}</span><span class="ms">${milestone}</span></div>
+    ${inner}
+  </section>`;
+}
+
+const fileIcon = (t) => `<div class="fileicon ${t}">${t.toUpperCase()}</div>`;
+
+/* ======================================================================
+   01 — Home (Viewer persona): "what do I need to do?"
+   ====================================================================== */
+function mockHome() {
+  const pending = [
+    ['pdf', 'Data Protection Policy', 'Security', 'v4 · Updated 2 days ago by Sam Lee', 'Material change: new retention periods for customer data', 'Due in 5 days', 'amber'],
+    ['doc', 'Remote Work Policy', 'HR Policies', 'v3 · Updated 1 week ago by Jordan Diaz', 'Clarified home-office equipment stipend', 'Due in 2 days', 'red'],
+    ['pdf', 'Incident Response Runbook', 'Engineering', 'v2 · Shared with Engineering group', 'New on-call escalation path', 'Due in 12 days', ''],
+  ];
+  const body = `
+    <div class="page-h">
+      <div><h1 class="h1">Good morning, Priya</h1><div class="desc">Here’s what needs your attention at Acme Inc.</div></div>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      <div class="col grow">
+        <div class="card">
+          <div class="card-h">Needs your acknowledgment <span class="tag red">3</span><span class="sub" style="margin-left:auto">Sorted by due date</span></div>
+          ${pending.map(([t, n, cat, meta, change, due, col]) => `
+            <div class="list-item">
+              ${fileIcon(t)}
+              <div class="grow">
+                <div class="center"><b>${n}</b><span class="tag plain">${cat}</span></div>
+                <div class="muted sm-text" style="margin-top:3px">${meta}</div>
+                <div class="sm-text" style="margin-top:5px;color:var(--text-2)">“${change}”</div>
+              </div>
+              <span class="tag ${col || 'plain'}">${I('clock')}${due}</span>
+              <button class="btn primary sm">Review &amp; acknowledge</button>
+            </div>`).join('')}
+        </div>
+        <div class="card">
+          <div class="card-h">Recently updated <span class="sub">Guidelines you can see</span><span class="btn link" style="margin-left:auto;font-weight:500">View all guidelines →</span></div>
+          ${[
+            ['pdf', 'Brand Voice &amp; Tone', 'v5 · minor change · 3 days ago', 'Acknowledged', 'green'],
+            ['doc', 'Code of Conduct', 'v2 · 2 weeks ago', 'Acknowledged', 'green'],
+            ['xls', 'Travel Policy', 'v2 · 3 weeks ago', 'Acknowledged', 'green'],
+          ].map(([t, n, m, s, c]) => `
+            <div class="list-item">${fileIcon(t)}<div class="grow"><b>${n}</b><div class="muted sm-text">${m}</div></div><span class="tag ${c}">${I('check')}${s}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="col" style="width:340px">
+        <div class="card card-b">
+          <div class="between"><b>Your status</b><span class="muted sm-text">17 shared with you</span></div>
+          <div class="center" style="gap:18px;margin-top:14px">
+            <div class="ring" style="background:conic-gradient(var(--green) 0 82%, var(--border-2) 82% 100%)"><div><div style="font-size:20px;font-weight:700">82%</div><div class="muted" style="font-size:11px">up to date</div></div></div>
+            <div class="col" style="gap:8px;font-size:13px">
+              <span class="dotlabel"><i style="background:var(--green)"></i>14 acknowledged</span>
+              <span class="dotlabel"><i style="background:#fa8c16"></i>3 awaiting you</span>
+              <span class="dotlabel"><i style="background:var(--border)"></i>0 overdue</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">Your access</div>
+          <div class="card-b" style="font-size:13px">
+            <div class="center" style="margin-bottom:10px"><span class="tag blue">Viewer</span><span class="muted">Read &amp; acknowledge</span></div>
+            <div class="muted" style="margin-bottom:8px">Categories you can see</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <span class="tag">${I('globe')}HR Policies</span><span class="tag">${I('globe')}Security</span><span class="tag">${I('globe')}Finance</span><span class="tag">${I('globe')}Brand</span><span class="tag purple">${I('lock')}Engineering</span>
+            </div>
+            <div class="help" style="margin-top:10px">Engineering is shared with you via the <b>Engineering</b> group. Ask an admin if you need access to something else.</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  return frame('m01', '01', 'Home — personal “needs attention” dashboard', 'Persona: Priya · Viewer (invited member)', 'M1 · UX', shell({ active: 'home', who: 'priya', crumbs: ['Acme Inc', 'Home'], body }));
+}
+
+/* ======================================================================
+   02 — Guidelines library (Admin)
+   ====================================================================== */
+const LIB = [
+  ['pdf', 'Data Protection Policy', 'Security', '2.1 MB', ['green', 'Published'], 'v4', '', 'sam', [17, 23], '2 days ago', ''],
+  ['doc', 'Remote Work Policy', 'HR Policies', '340 KB', ['green', 'Published'], 'v3', '<span class="tag amber" style="margin-left:6px">Draft v4</span>', 'jordan', [21, 23], '1 week ago', ''],
+  ['xls', 'Expense Reimbursement', 'Finance', '88 KB', ['red', 'Review overdue'], 'v1', '', 'alex', [23, 23], '4 months ago', ''],
+  ['pdf', 'Incident Response Runbook', 'Engineering', '1.4 MB', ['green', 'Published'], 'v2', '', 'jordan', [5, 7], '3 days ago', 'lock'],
+  ['pdf', 'Brand Voice &amp; Tone', 'Brand', '5.8 MB', ['green', 'Published'], 'v5', '', 'sam', [22, 23], '3 days ago', ''],
+  ['doc', 'Code of Conduct', 'HR Policies', '410 KB', ['green', 'Published'], 'v2', '', 'alex', [23, 23], '2 weeks ago', ''],
+  ['md',  'Parental Leave', 'HR Policies', '12 KB', ['amber', 'Draft'], '—', '', 'jordan', null, '1 hour ago', ''],
+  ['pdf', 'Access Control Standard', 'Security', '960 KB', ['green', 'Published'], 'v2', '', 'sam', [15, 23], '1 month ago', ''],
+];
+function libRows(rows, viewer = false) {
+  return rows.map(([t, n, cat, size, [sc, st], v, extra, owner, ack, upd, lock], i) => {
+    const ackCell = viewer
+      ? (i === 0 || i === 1 || i === 3 ? `<button class="btn primary sm">${I('check')}Acknowledge</button>` : `<span class="tag green">${I('check')}Done</span>`)
+      : ack
+        ? `<div style="width:104px"><div class="between sm-text"><span>${ack[0]}/${ack[1]}</span><span class="muted">${Math.round((ack[0] / ack[1]) * 100)}%</span></div><div class="progress ${ack[0] / ack[1] < .8 ? 'amber' : ''}" style="margin-top:5px"><i style="width:${(ack[0] / ack[1]) * 100}%"></i></div></div>`
+        : '<span class="muted">—</span>';
+    return `<tr class="${i === 0 && !viewer ? 'sel' : ''}">
+      ${viewer ? '' : '<td style="width:36px;padding-right:0"><span class="checkbox"></span></td>'}
+      <td><div class="doc">${fileIcon(t)}<div><div class="name">${n}</div><div class="meta">${lock ? I('lock') : I('folder')}${cat} · ${size}</div></div></div></td>
+      <td><span class="tag ${sc}">${st}</span></td>
+      <td><b>${v}</b>${extra}</td>
+      ${viewer ? '' : `<td><div class="center">${av(owner, 'sm')}<span class="sm-text">${PEOPLE[owner].name.split(' ')[0]}</span></div></td>`}
+      <td>${ackCell}</td>
+      <td class="muted sm-text">${upd}</td>
+      <td style="width:44px"><span class="iconbtn" style="width:28px;height:28px">${I('more')}</span></td>
+    </tr>`;
+  }).join('');
+}
+function categoryPanel(viewer = false) {
+  const cats = viewer
+    ? [['All guidelines', 17, true], ['HR Policies', 5], ['Security', 4], ['Finance', 3], ['Brand', 2], ['Engineering', 3, false, true]]
+    : [['All guidelines', 20, true], ['HR Policies', 6], ['Security', 4], ['Finance', 3], ['Brand', 2], ['Engineering', 3, false, true], ['Leadership', 2, false, true]];
+  return `<div class="card" style="width:196px;flex:none;padding:10px">
+    <div class="muted" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px">Categories</div>
+    ${cats.map(([n, c, on, lock]) => `<div class="nav-item ${on ? 'active' : ''}" style="font-size:13.5px">${I(lock ? 'lock' : 'folder')}<span>${n}</span><span style="margin-left:auto;font-size:12px" class="muted">${c}</span></div>`).join('')}
+    ${viewer ? '' : `<div class="divider" style="margin:8px 0"></div>
+    <div class="muted" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px">Views</div>
+    <div class="nav-item" style="font-size:13.5px">${I('edit')}<span>Drafts</span><span style="margin-left:auto;font-size:12px" class="muted">2</span></div>
+    <div class="nav-item" style="font-size:13.5px">${I('clock')}<span>Review due</span><span style="margin-left:auto;font-size:12px;color:var(--red)">1</span></div>
+    <div class="nav-item" style="font-size:13.5px">${I('archive')}<span>Archived</span><span style="margin-left:auto;font-size:12px" class="muted">5</span></div>
+    <div class="nav-item" style="font-size:13.5px;color:var(--primary)">${I('plus')}<span>New category</span></div>`}
+  </div>`;
+}
+function mockLibrary() {
+  const body = `
+    <div class="page-h">
+      <div><h1 class="h1">Guidelines</h1><div class="desc">Policies and documents for everyone at Acme Inc. Members see only the categories shared with them.</div></div>
+      <div class="actions"><button class="btn">${I('download')}Export report</button><button class="btn primary">${I('plus')}New guideline</button></div>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      ${categoryPanel()}
+      <div class="card grow" style="overflow:hidden">
+        <div style="display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border-2);align-items:center">
+          <div class="input" style="width:250px">${I('search')}Search title, description, owner</div>
+          <div class="input select" style="width:128px">Status: Any</div>
+          <div class="input select" style="width:140px">Owner: Anyone</div>
+          <span class="tag" style="height:30px;padding:0 10px;border-radius:999px">${I('clock')}Review overdue</span>
+          <span class="tag" style="height:30px;padding:0 10px;border-radius:999px">Acked &lt; 80%</span>
+          <span class="muted sm-text" style="margin-left:auto">20 results</span>
+        </div>
+        <table class="t">
+          <thead><tr><th></th><th>Guideline</th><th>Status</th><th>Version</th><th>Owner</th><th>Acknowledged</th><th>Updated</th><th></th></tr></thead>
+          <tbody>${libRows(LIB)}</tbody>
+        </table>
+        <div class="pager"><span>Showing 1–8 of 20</span><div class="pages"><span>${I('left','width="14" height="14"')}</span><span class="on">1</span><span>2</span><span>3</span><span>${I('right','width="14" height="14"')}</span></div></div>
+      </div>
+    </div>
+    <!-- row menu -->
+    <div style="position:absolute;right:56px;top:318px;width:230px;background:#fff;border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;z-index:4;font-size:13.5px">
+      ${[['eye', 'Open'], ['download', 'Download current (v4)'], ['upload', 'Upload new version'], ['layers', 'Version history'], ['users', 'Acknowledgment report'], ['shield', 'Manage access']].map(([i, l]) => `<div class="nav-item" style="padding:7px 10px;margin:0">${I(i)}${l}</div>`).join('')}
+      <div class="divider" style="margin:4px 0"></div>
+      <div class="nav-item" style="padding:7px 10px;margin:0">${I('archive')}Archive</div>
+      <div class="nav-item" style="padding:7px 10px;margin:0;color:var(--red)">${I('trash')}Delete permanently…</div>
+    </div>`;
+  return frame('m02', '02', 'Guidelines library inside the Company workspace', 'Persona: Sam · Admin', 'M1 UX + M2 Guidelines module', shell({ active: 'guidelines', who: 'sam', crumbs: ['Acme Inc', 'Guidelines'], body }));
+}
+
+/* ======================================================================
+   03 — Guideline detail / overview (Viewer needs to re-acknowledge)
+   ====================================================================== */
+function detailHeader(who, tab) {
+  const canEdit = who !== 'priya';
+  return `
+    <div class="between" style="margin-bottom:6px;align-items:flex-start">
+      <div class="doc" style="gap:14px">${fileIcon('pdf')}
+        <div><h1 class="h1">Data Protection Policy</h1>
+          <div class="center" style="margin-top:6px;flex-wrap:wrap">
+            <span class="tag green">Published</span><span class="tag blue">v4 · current</span><span class="tag">${I('folder')}Security</span><span class="tag">${I('globe')}Visible to everyone</span>
+            <span class="muted sm-text">Owner: Sam Lee · Review by 15 Mar 2027</span>
+          </div>
+        </div>
+      </div>
+      <div class="center">
+        <button class="btn">${I('download')}Download</button>
+        ${canEdit ? `<button class="btn">${I('edit')}Edit details</button><button class="btn primary">${I('upload')}New version</button>` : ''}
+        <span class="iconbtn" style="border:1px solid var(--border)">${I('more')}</span>
+      </div>
+    </div>
+    <div class="tabs" style="margin-top:18px">
+      ${[['overview', 'Overview'], ['versions', 'Versions', 4], ...(canEdit ? [['acks', 'Acknowledgments', '17/23'], ['access', 'Access'], ['activity', 'Activity']] : [])]
+        .map(([k, l, n]) => `<div class="tab ${tab === k ? 'active' : ''}">${l}${n ? `<span class="n">${n}</span>` : ''}</div>`).join('')}
+    </div>`;
+}
+function mockDetail() {
+  const body = `
+    ${detailHeader('priya', 'overview')}
+    <div class="alert warn" style="margin-bottom:16px">
+      ${I('warn')}
+      <div class="grow"><div class="t">This guideline changed since you last acknowledged it</div>
+      <div class="d">You acknowledged <b>v3</b> on 12 Sep 2026. v4 is a <b>material change</b> — please review and acknowledge by <b>6 Dec 2026</b>.</div></div>
+      <button class="btn">${I('compare')}See what changed</button>
+      <button class="btn primary">${I('check')}I have read v4</button>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      <div class="card grow" style="background:#eef0f4;padding:18px;height:560px;overflow:hidden">
+        <div class="between" style="margin-bottom:12px"><span class="muted sm-text">Inline preview · page 1 of 6</span><span class="center muted sm-text">${I('search','width="14" height="14"')} 100% ${I('down','width="14" height="14"')}</span></div>
+        <div class="pdf-page" style="width:560px;margin:0 auto">
+          <div style="font-weight:700;font-size:18px;margin-bottom:4px">Data Protection Policy</div>
+          <div class="muted sm-text" style="margin-bottom:22px">Acme Inc · Version 4 · Effective 1 Dec 2026</div>
+          <div style="font-weight:600;margin-bottom:8px">1. Purpose</div>
+          <div class="skel" style="width:96%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:70%;margin-bottom:18px"></div>
+          <div style="font-weight:600;margin-bottom:8px">2. Data retention</div>
+          <div style="background:#fffbe6;border-left:3px solid #faad14;padding:6px 10px;margin-bottom:10px;font-size:12.5px">Customer personal data is retained for <b>24 months</b> after contract end, then deleted.</div>
+          <div class="skel" style="width:92%"></div><div class="skel" style="width:84%"></div><div class="skel" style="width:88%"></div><div class="skel" style="width:60%;margin-bottom:18px"></div>
+          <div style="font-weight:600;margin-bottom:8px">3. Access to personal data</div>
+          <div class="skel" style="width:95%"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:86%"></div>
+        </div>
+      </div>
+      <div class="col" style="width:330px">
+        <div class="card">
+          <div class="card-h">What changed in v4</div>
+          <div class="card-b" style="font-size:13.5px;line-height:1.55">
+            <div class="center" style="margin-bottom:8px">${av('sam', 'sm')}<span><b>Sam Lee</b> <span class="muted">published 2 days ago</span></span></div>
+            “Reduced retention of customer personal data from 36 to 24 months (section 2) to align with the new DPA. Added a named DPO contact.”
+            <div style="margin-top:10px"><span class="tag amber">Material change · re-acknowledgment required</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">Details</div>
+          <div class="card-b"><div class="kv">
+            <div>Category</div><div>Security</div>
+            <div>Owner</div><div class="center">${av('sam', 'sm')}Sam Lee</div>
+            <div>Visible to</div><div>Everyone at Acme Inc</div>
+            <div>Review date</div><div>15 Mar 2027</div>
+            <div>File</div><div>data-protection-v4.pdf · 2.1 MB</div>
+            <div>First published</div><div>3 Feb 2026 (v1)</div>
+          </div></div>
+        </div>
+      </div>
+    </div>`;
+  return frame('m03', '03', 'Guideline detail page replaces 7 inline row buttons + 4 modals', 'Persona: Priya · Viewer', 'M1 UX + M3 Versioning', shell({ active: 'guidelines', who: 'priya', crumbs: ['Acme Inc', 'Guidelines', 'Security', 'Data Protection Policy'], body }));
+}
+
+/* ======================================================================
+   04 — Versions tab (Editor)
+   ====================================================================== */
+function mockVersions() {
+  const body = `
+    ${detailHeader('jordan', 'versions')}
+    <div class="row" style="align-items:flex-start">
+      <div class="tl grow">
+        <div class="tl-item"><div class="tl-dot draft"></div>
+          <div class="tl-card draft">
+            <div class="between"><div class="center"><span class="vnum">Draft</span><span class="tag amber">becomes v5 on publish</span><span class="muted sm-text">Jordan Diaz · 1 hour ago · hidden from members</span></div>
+              <div class="center"><button class="btn sm">${I('eye')}Preview</button><button class="btn sm">${I('compare')}Compare with v4</button><button class="btn sm ghost" style="color:var(--red)">Discard</button><button class="btn sm primary">Publish v5…</button></div></div>
+            <div style="margin-top:8px;font-size:13.5px;color:var(--text-2)">“Fix typo in section 4 and update DPO phone number.” <span class="tag plain" style="margin-left:6px">Minor change</span></div>
+          </div></div>
+        <div class="tl-item"><div class="tl-dot pub"></div>
+          <div class="tl-card current">
+            <div class="between"><div class="center"><span class="vnum">v4</span><span class="tag green">Published · current</span><span class="muted sm-text">Sam Lee · 29 Nov 2026, 14:02</span></div>
+              <div class="center"><button class="btn sm">${I('eye')}Preview</button><button class="btn sm">${I('download')}Download</button></div></div>
+            <div style="margin-top:8px;font-size:13.5px;color:var(--text-2)">“Reduced retention of customer personal data from 36 to 24 months (section 2). Added a named DPO contact.”</div>
+            <div class="center" style="margin-top:10px;gap:14px"><span class="tag amber">Material · acks reset</span><div class="center"><div class="progress" style="width:90px"><i style="width:74%"></i></div><span class="sm-text">17/23 acknowledged</span></div><span class="muted sm-text">data-protection-v4.pdf · 2.1 MB · sha256 9f2c…e1</span></div>
+          </div></div>
+        ${[
+          ['v3', 'Sam Lee · 12 Sep 2026', '“Added section on sub-processors.”', 'Material', '22/22 acknowledged (at the time)'],
+          ['v2', 'Alex Morgan · 20 May 2026', '“Formatting and a corrected link.”', 'Minor', 'acknowledgments carried over'],
+          ['v1', 'Alex Morgan · 3 Feb 2026', '“Initial version.”', 'Initial', '15/15 acknowledged (at the time)'],
+        ].map(([v, by, note, kind, ack]) => `
+          <div class="tl-item"><div class="tl-dot old"></div>
+            <div class="tl-card">
+              <div class="between"><div class="center"><span class="vnum" style="color:var(--text-2)">${v}</span><span class="tag">Superseded</span><span class="muted sm-text">${by}</span></div>
+                <div class="center"><button class="btn sm ghost">${I('eye')}Preview</button><button class="btn sm ghost">${I('compare')}Compare</button><button class="btn sm ghost">${I('download')}</button><button class="btn sm">${I('restore')}Restore…</button></div></div>
+              <div style="margin-top:6px;font-size:13.5px;color:var(--text-2)">${note} <span class="muted sm-text" style="margin-left:6px">${kind} · ${ack}</span></div>
+            </div></div>`).join('')}
+      </div>
+      <div class="col" style="width:300px">
+        <div class="card card-b">
+          <b>Compare versions</b>
+          <div class="label" style="margin-top:14px">From</div><div class="input select" style="color:var(--text)">v3 · 12 Sep 2026</div>
+          <div class="label" style="margin-top:10px">To</div><div class="input select" style="color:var(--text)">v4 · current</div>
+          <button class="btn primary" style="width:100%;justify-content:center;margin-top:14px">${I('compare')}Compare</button>
+        </div>
+        <div class="card card-b" style="font-size:13px;line-height:1.55">
+          <div class="center" style="margin-bottom:6px">${I('info', 'width="16" height="16" style="color:var(--primary)"')}<b>How versioning works</b></div>
+          <ul style="margin:0;padding-left:18px;color:var(--text-2)">
+            <li>Published versions are <b>immutable</b>. Nothing is overwritten.</li>
+            <li>Members only ever see the <b>current published</b> version.</li>
+            <li><b>Restore</b> copies an old version into a new draft, so history is never rewritten.</li>
+            <li>One draft at a time. Version numbers are assigned <b>on publish</b>, so they never have gaps.</li>
+            <li>Admins and Editors publish <b>directly</b>. There's no approval step; every publish is audit-logged.</li>
+          </ul>
+        </div>
+      </div>
+    </div>`;
+  return frame('m04', '04', 'Version history: draft → published → superseded, with restore and compare', 'Persona: Jordan · Editor', 'M3 · Version control', shell({ active: 'guidelines', who: 'jordan', crumbs: ['Acme Inc', 'Guidelines', 'Security', 'Data Protection Policy'], body }));
+}
+
+/* ======================================================================
+   05 — Compare versions
+   ====================================================================== */
+function mockCompare() {
+  const body = `
+    <div class="between" style="margin-bottom:16px">
+      <div class="center"><span class="btn ghost" style="padding:0 6px">${I('left')}</span><h1 class="h1">Compare versions</h1><span class="muted">Data Protection Policy</span></div>
+      <div class="center"><div class="input select" style="width:190px;color:var(--text)">v3 · 12 Sep 2026</div>${I('right','width="16" height="16" style="color:var(--muted)"')}<div class="input select" style="width:190px;color:var(--text)">v4 · current</div>
+      <div style="display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-left:8px"><span style="padding:6px 12px;background:var(--primary-bg);color:var(--primary);font-weight:500">Text changes</span><span style="padding:6px 12px;border-left:1px solid var(--border)">Side-by-side preview</span></div></div>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      <div class="col" style="width:360px">
+        <div class="card">
+          <div class="card-h">Details changed <span class="tag" style="margin-left:auto">3 fields</span></div>
+          <table class="t wrap"><thead><tr><th>Field</th><th>v3</th><th>v4</th></tr></thead><tbody>
+            <tr><td class="muted">Title</td><td colspan="2" class="muted sm-text">unchanged</td></tr>
+            <tr><td class="muted">Description</td><td><span style="background:var(--red-bg);color:#a8071a;padding:1px 4px;border-radius:3px">GDPR summary</span></td><td><span style="background:var(--green-bg);color:#006d48;padding:1px 4px;border-radius:3px">GDPR &amp; DPA summary</span></td></tr>
+            <tr><td class="muted">Review date</td><td>1 Dec 2026</td><td><b>15 Mar 2027</b></td></tr>
+            <tr><td class="muted">File</td><td class="sm-text">v3.pdf · 1.9 MB</td><td class="sm-text">v4.pdf · 2.1 MB</td></tr>
+            <tr><td class="muted">Change type</td><td>Material</td><td>Material</td></tr>
+          </tbody></table>
+        </div>
+        <div class="card card-b" style="font-size:13px">
+          <b>Change summary (v4)</b>
+          <div style="margin-top:6px;color:var(--text-2);line-height:1.55">“Reduced retention of customer personal data from 36 to 24 months (section 2). Added a named DPO contact.”</div>
+          <div class="divider"></div>
+          <div class="between"><span class="muted">Lines changed</span><span><span style="color:var(--green);font-weight:600">+6</span> &nbsp;<span style="color:var(--red);font-weight:600">−3</span></span></div>
+        </div>
+        <div class="alert info" style="font-size:12.5px">${I('info')}<div class="d" style="margin:0">Text diff is available for PDF, DOCX, Markdown and TXT (text extracted on upload). For other files, use side-by-side preview.</div></div>
+      </div>
+      <div class="card grow" style="overflow:hidden">
+        <div class="card-h"><span>Extracted text</span><span class="sub">data-protection-v3.pdf → data-protection-v4.pdf</span><span class="sub" style="margin-left:auto">Change 1 of 2</span><span class="btn sm">${I('down','width="14" height="14"')}Next change</span></div>
+        <div class="diff" style="padding:8px 0">
+          <div><span class="ln">14</span>2. Data retention</div>
+          <div><span class="ln">15</span></div>
+          <div class="del"><span class="ln">16</span>− Customer personal data is retained for <mark class="d">36 months</mark> after contract</div>
+          <div class="del"><span class="ln">17</span>− end<mark class="d">, after which it is anonymised</mark>.</div>
+          <div class="add"><span class="ln">16</span>+ Customer personal data is retained for <mark class="a">24 months</mark> after contract</div>
+          <div class="add"><span class="ln">17</span>+ end<mark class="a">, then permanently deleted within 30 days</mark>.</div>
+          <div><span class="ln">18</span>  Backups follow the same schedule and are encrypted at rest</div>
+          <div><span class="ln">19</span>  using AES-256.</div>
+          <div style="color:var(--muted);background:#fafbfc;padding:4px 12px;margin:6px 0">⋯ 22 unchanged lines ⋯</div>
+          <div><span class="ln">42</span>6. Contact</div>
+          <div class="del"><span class="ln">43</span>− Questions: <mark class="d">legal@acme.com</mark></div>
+          <div class="add"><span class="ln">43</span>+ Data Protection Officer: <mark class="a">Dana Whitfield</mark></div>
+          <div class="add"><span class="ln">44</span>+ dpo@acme.com · +1 (555) 010-2200</div>
+          <div class="add"><span class="ln">45</span>+ Escalations within 72 hours of a suspected breach.</div>
+          <div class="add"><span class="ln">46</span>+ </div>
+          <div><span class="ln">47</span>  7. Review</div>
+          <div><span class="ln">48</span>  This policy is reviewed at least annually by the owner.</div>
+        </div>
+      </div>
+    </div>`;
+  return frame('m05', '05', 'Compare any two versions (metadata diff + extracted-text diff)', 'Persona: Jordan · Editor (also available to Viewers)', 'M3 · Version control', shell({ active: 'guidelines', who: 'jordan', crumbs: ['Acme Inc', 'Guidelines', 'Data Protection Policy', 'Compare v3 → v4'], body }));
+}
+
+/* ======================================================================
+   06 — Publish new version drawer
+   ====================================================================== */
+function mockPublish() {
+  const bg = `
+    ${detailHeader('jordan', 'versions')}
+    <div class="tl"><div class="tl-item"><div class="tl-dot pub"></div><div class="tl-card current" style="height:120px"></div></div><div class="tl-item"><div class="tl-dot old"></div><div class="tl-card" style="height:90px"></div></div></div>`;
+  const overlay = `<div class="scrim"></div>
+  <aside class="drawer">
+    <div class="drawer-h"><div><div class="ttl">New version of Data Protection Policy</div><div class="muted sm-text">Current: v4 · published 29 Nov 2026</div></div><span class="x">${I('x')}</span></div>
+    <div class="drawer-b">
+      <div class="label">File<span class="req">*</span></div>
+      <div class="dropzone" style="padding:14px;text-align:left;display:flex;gap:12px;align-items:center;border-style:solid;background:#fff">
+        ${fileIcon('pdf')}<div class="grow"><b style="font-size:13.5px">data-protection-v5.pdf</b><div class="muted sm-text">2.1 MB · PDF · text extracted ✓</div></div><span class="btn sm ghost">Replace</span>
+      </div>
+      <div class="help">Allowed: PDF, DOCX, XLSX, PPTX, MD, TXT, PNG, JPG · up to 25 MB</div>
+
+      <div class="label" style="margin-top:18px">What changed?<span class="req">*</span></div>
+      <div class="input focus" style="height:76px;align-items:flex-start;padding-top:8px;color:var(--text)">Fix typo in section 4 and update the DPO phone number.</div>
+      <div class="help">Shown to members in the “What changed” panel and in version history.</div>
+
+      <div class="label" style="margin-top:18px">Type of change<span class="req">*</span></div>
+      <div class="col" style="gap:8px">
+        <div class="choice on"><span class="radio on" style="margin-top:2px"></span><div><div class="ct">Minor — wording, formatting, contact details</div><div class="cd">Existing acknowledgments carry over to v5. Members are not asked to re-read.</div></div></div>
+        <div class="choice"><span class="radio" style="margin-top:2px"></span><div><div class="ct">Material — the rules changed</div><div class="cd">All 23 members who can see this guideline must acknowledge v5. You can set a due date.</div></div></div>
+      </div>
+
+      <div class="label" style="margin-top:18px">Also update details <span class="muted" style="font-weight:400">(optional)</span></div>
+      <div class="row" style="gap:10px"><div class="input grow" style="color:var(--text)">Data Protection Policy</div><div class="input" style="width:160px;color:var(--text)">${I('calendar')}15 Mar 2027</div></div>
+
+      <div class="divider" style="margin:18px 0 14px"></div>
+      <div class="between"><div><div style="font-weight:500">Notify members</div><div class="muted sm-text">Email + in-app notification to 23 people with access</div></div><span class="switch off"></span></div>
+    </div>
+    <div class="drawer-f">
+      <span class="muted sm-text">${I('lock','width="13" height="13"')} v4 stays live until you publish</span>
+      <button class="btn" style="margin-left:auto">Save as draft</button>
+      <button class="btn primary">Publish v5</button>
+    </div>
+  </aside>`;
+  return frame('m06', '06', 'Upload new version: required change note, minor vs material change, draft or publish', 'Persona: Jordan · Editor', 'M3 · Version control', shell({ active: 'guidelines', who: 'jordan', crumbs: ['Acme Inc', 'Guidelines', 'Data Protection Policy'], body: bg, overlay }));
+}
+
+/* ======================================================================
+   07 — Team (members + invites)
+   ====================================================================== */
+function mockTeam() {
+  const rows = [
+    ['alex', 'Admin', 'blue', 'Leadership', 'Active', 'Now', true],
+    ['sam', 'Admin', 'blue', 'Leadership', 'Active', '5 min ago'],
+    ['jordan', 'Editor', 'blue', 'HR, Security, Engineering', 'Active', '1 hour ago'],
+    ['priya', 'Viewer', '', 'Engineering', 'Active', 'Yesterday'],
+  ];
+  const extra = [
+    ['ML', 'a5', 'Marco Lopez', 'marco@acme.com', 'Viewer', 'Sales', 'Active', '3 days ago'],
+    ['KT', 'a6', 'Kim Tran', 'kim@acme.com', 'Editor', 'Finance', 'Active', '1 week ago'],
+    ['RB', 'a7', 'Riley Brooks', 'riley@acme.com', 'Viewer', '—', 'Deactivated', '2 months ago'],
+  ];
+  const roleSel = (r, c) => `<div class="input select" style="height:30px;width:118px;color:var(--text)"><span class="tag ${c}" style="height:20px">${r}</span></div>`;
+  const body = `
+    <div class="page-h">
+      <div><h1 class="h1">Team</h1><div class="desc">People in Acme Inc and what they can do. Invited people only see guidelines their role and groups allow.</div></div>
+      <div class="actions"><button class="btn">${I('users')}Manage groups</button><button class="btn primary">${I('send')}Invite members</button></div>
+    </div>
+    <div class="row" style="margin-bottom:16px">
+      ${[['23', 'Active members'], ['3', 'Pending invitations'], ['1', 'Deactivated'], ['7', 'Groups']].map(([v, l]) => `<div class="card stat grow"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div style="padding:0 16px;display:flex;align-items:center;border-bottom:1px solid var(--border)">
+        <div class="tabs" style="margin:0;border:none"><div class="tab active">Members<span class="n">24</span></div><div class="tab">Pending invitations<span class="n">3</span></div></div>
+        <div class="center" style="margin-left:auto;padding:10px 0"><div class="input" style="width:240px">${I('search')}Search name or email</div><div class="input select" style="width:130px">Role: All</div><div class="input select" style="width:140px">Status: All</div></div>
+      </div>
+      <table class="t">
+        <thead><tr><th>Member</th><th>Role</th><th>Groups</th><th>Status</th><th>Last active</th><th>Guidelines acknowledged</th><th></th></tr></thead>
+        <tbody>
+          ${rows.map(([p, r, c, g, s, la, owner]) => `<tr>
+            <td><div class="center">${av(p)}<div><div style="font-weight:600">${PEOPLE[p].name}${p === 'alex' ? ' <span class="muted" style="font-weight:400">(registered the company)</span>' : ''}</div><div class="muted sm-text">${PEOPLE[p].email}</div></div></div></td>
+            <td>${owner ? `<span class="tag blue" title="You can't change your own role">${r}</span>` : roleSel(r, c)}</td>
+            <td class="sm-text">${g}</td>
+            <td><span class="dotlabel"><i style="background:var(--green)"></i>${s}</span></td>
+            <td class="muted sm-text">${la}</td>
+            <td><div class="center"><div class="progress" style="width:90px"><i style="width:${p === 'priya' ? 82 : 100}%"></i></div><span class="sm-text">${p === 'priya' ? '14/17' : p === 'jordan' ? '17/17' : '19/19'}</span></div></td>
+            <td>${owner ? '<span class="muted sm-text">You</span>' : `<span class="iconbtn" style="width:28px;height:28px">${I('more')}</span>`}</td></tr>`).join('')}
+          ${extra.map(([ini, c, n, e, r, g, s, la]) => `<tr style="${s === 'Deactivated' ? 'opacity:.6' : ''}">
+            <td><div class="center"><div class="avatar ${c}">${ini}</div><div><div style="font-weight:600">${n}</div><div class="muted sm-text">${e}</div></div></div></td>
+            <td>${s === 'Deactivated' ? '<span class="tag">Viewer</span>' : roleSel(r, r === 'Editor' ? 'blue' : '')}</td>
+            <td class="sm-text">${g}</td>
+            <td><span class="dotlabel"><i style="background:${s === 'Active' ? 'var(--green)' : '#c9cdd4'}"></i>${s}</span></td>
+            <td class="muted sm-text">${la}</td>
+            <td>${s === 'Deactivated' ? '<span class="muted sm-text">—</span>' : `<div class="center"><div class="progress" style="width:90px"><i style="width:100%"></i></div><span class="sm-text">14/14</span></div>`}</td>
+            <td>${s === 'Deactivated' ? '<button class="btn sm">Reactivate</button>' : `<span class="iconbtn" style="width:28px;height:28px">${I('more')}</span>`}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="position:absolute;right:100px;top:514px;width:270px;background:#fff;border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;z-index:4;font-size:13.5px">
+      ${[['users', 'Edit groups'], ['mail', 'Send password reset'], ['file', 'View acknowledgment history']].map(([i, l]) => `<div class="nav-item" style="padding:7px 10px;margin:0">${I(i)}${l}</div>`).join('')}
+      <div class="divider" style="margin:4px 0"></div>
+      <div class="nav-item" style="padding:7px 10px;margin:0;color:var(--red)">${I('slash')}Deactivate (signs out now)</div>
+    </div>`;
+  return frame('m07', '07', 'Team management: roles, groups, status; deactivate instead of delete', 'Persona: Alex · Admin (registered the company)', 'M4 · Team & roles', shell({ active: 'team', who: 'alex', crumbs: ['Acme Inc', 'Team'], body }));
+}
+
+/* ======================================================================
+   08 — Invite members modal
+   ====================================================================== */
+function mockInvite() {
+  const bg = `<div class="page-h"><div><h1 class="h1">Team</h1></div></div><div class="card" style="height:640px"></div>`;
+  const overlay = `<div class="scrim"></div>
+  <div class="modal" style="width:680px;top:48px">
+    <div class="modal-h"><div><div class="ttl">Invite members to Acme Inc</div><div class="muted sm-text">They’ll get an email link valid for 7 days to set up their account.</div></div><span class="x">${I('x')}</span></div>
+    <div class="modal-b">
+      <div class="label">Email addresses<span class="req">*</span></div>
+      <div class="input focus" style="height:auto;min-height:40px;flex-wrap:wrap;padding:6px 8px;gap:6px">
+        <span class="chip">nina@acme.com ${I('x')}</span><span class="chip">omar@acme.com ${I('x')}</span><span class="chip">li.wei@acme.com ${I('x')}</span><span class="chip bad" title="Already a member">priya@acme.com ${I('x')}</span><span class="chip bad">dan@globex.com ${I('x')}</span>
+        <span style="color:var(--muted)">Add more, or paste a list…</span>
+      </div>
+      <div class="help" style="color:var(--red)">2 will be skipped: priya@acme.com is already a member of Acme Inc · dan@globex.com can’t be invited (it may already be in use).</div>
+
+      <div class="label" style="margin-top:18px">Role</div>
+      <div class="row" style="gap:10px">
+        <div class="choice grow"><span class="radio" style="margin-top:2px"></span><div><div class="ct">Admin</div><div class="cd">Everything an Editor can do, plus team, roles and categories.</div></div></div>
+        <div class="choice grow"><span class="radio" style="margin-top:2px"></span><div><div class="ct">Editor</div><div class="cd">Add, amend and publish in the categories their groups edit. No approval needed.</div></div></div>
+        <div class="choice grow on"><span class="radio on" style="margin-top:2px"></span><div><div class="ct">Viewer</div><div class="cd">Read and acknowledge guidelines they have access to.</div></div></div>
+      </div>
+
+      <div class="label" style="margin-top:18px">Groups <span class="muted" style="font-weight:400">(controls restricted categories)</span></div>
+      <div class="input select" style="height:auto;min-height:36px;padding:5px 8px;gap:6px;color:var(--text)"><span class="chip">Engineering ${I('x')}</span></div>
+
+      <div class="alert info" style="margin-top:14px;align-items:flex-start">${I('eye')}
+        <div><div class="t" style="font-size:13.5px">These 3 people will be able to see 17 of 20 guidelines</div>
+        <div class="d">Everyone-visible: HR Policies, Security, Finance, Brand (14 published) · via <b>Engineering</b> group: Engineering (3). Hidden: Leadership, unpublished drafts. <span style="color:var(--primary)">Preview as Viewer →</span></div></div>
+      </div>
+
+      <div class="label" style="margin-top:18px">Personal message <span class="muted" style="font-weight:400">(optional)</span></div>
+      <div class="input" style="height:56px;align-items:flex-start;padding-top:8px">Welcome aboard! Please review the guidelines in your first week.</div>
+    </div>
+    <div class="modal-f"><span class="btn link" style="font-weight:500">${I('copy')} Copy invite link instead</span><button class="btn" style="margin-left:auto">Cancel</button><button class="btn primary">${I('send')}Send 3 invitations</button></div>
+  </div>`;
+  return frame('m08', '08', 'Invite members: bulk emails, role, groups, and a preview of what they will see', 'Persona: Alex · Admin (registered the company)', 'M4 · Team & roles + M5 Access', shell({ active: 'team', who: 'alex', crumbs: ['Acme Inc', 'Team'], body: bg, overlay }));
+}
+
+/* ======================================================================
+   09 — Roles & access
+   ====================================================================== */
+function mockAccess() {
+  const Y = `<span class="yes">${I('check')}</span>`, N = `<span class="no">—</span>`;
+  // Editor rights are scoped to categories whose "Edited by" group they belong to (D-10).
+  const E = `<span class="yes">${I('check')}</span><sup style="color:var(--primary);font-weight:700;margin-left:2px">1</sup>`;
+  const groups = [
+    ['Guidelines', [
+      ['View guidelines (within category access)', Y, Y, Y],
+      ['Acknowledge guidelines', Y, Y, Y],
+      ['Upload / create guidelines', Y, E, N],
+      ['Edit / amend guidelines', Y, E, N],
+      ['Publish versions (immediately, no approval)', Y, E, N],
+      ['Archive / delete guidelines', Y, N, N],
+      ['View acknowledgment reports', Y, Y, N],
+      ['Manage categories &amp; access', Y, N, N],
+    ]],
+    ['Team', [
+      ['View team directory', Y, Y, N],
+      ['Invite members', Y, N, N],
+      ['Change roles &amp; groups · deactivate', Y, N, N],
+    ]],
+    ['Company', [
+      ['Company settings &amp; activity log', Y, N, N],
+    ]],
+  ];
+  const body = `
+    <div class="page-h"><div><h1 class="h1">Roles &amp; access</h1><div class="desc">Roles decide <b>what</b> people can do. Category access decides <b>which</b> guidelines they can see.</div></div></div>
+    <div class="row" style="align-items:flex-start">
+      <div class="card grow" style="overflow:hidden">
+        <div class="card-h">Role permissions <span class="sub">Whoever registers the company is an Admin · at least one active Admin is always kept</span></div>
+        <table class="t matrix">
+          <thead><tr><th>Permission</th><th>Admin <span class="muted">(3)</span></th><th>Editor <span class="muted">(5)</span></th><th>Viewer <span class="muted">(15)</span></th></tr></thead>
+          <tbody>
+            ${groups.map(([g, rows]) => `<tr class="grp"><td colspan="4">${g}</td></tr>` + rows.map((r) => `<tr><td>${r[0]}</td>${r.slice(1).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')).join('')}
+          </tbody>
+        </table>
+        <div class="sm-text" style="padding:10px 14px;border-top:1px solid var(--border-2);color:var(--text-2)"><sup style="color:var(--primary);font-weight:700">1</sup> Only in categories where the Editor belongs to an <b>Edited by</b> group (right).</div>
+      </div>
+      <div class="card" style="width:440px;flex:none;overflow:hidden">
+        <div class="card-h">Category access <span class="btn sm" style="margin-left:auto">${I('plus')}Category</span></div>
+        <table class="t">
+          <thead><tr><th>Category</th><th>Visible to</th><th>Edited by</th></tr></thead>
+          <tbody>
+            ${[
+              ['HR Policies', 6, '<span class="tag">' + I('globe') + 'Everyone</span>', '<span class="tag blue">' + I('users') + 'HR</span>'],
+              ['Security', 4, '<span class="tag">' + I('globe') + 'Everyone</span>', '<span class="tag blue">' + I('users') + 'Security</span>'],
+              ['Finance', 3, '<span class="tag">' + I('globe') + 'Everyone</span>', '<span class="tag blue">' + I('users') + 'Finance</span>'],
+              ['Brand', 2, '<span class="tag">' + I('globe') + 'Everyone</span>', '<span class="tag blue">' + I('users') + 'Marketing</span>'],
+              ['Engineering', 3, '<span class="tag purple">' + I('lock') + 'Engineering</span>', '<span class="tag blue">' + I('users') + 'Engineering</span>'],
+              ['Leadership', 2, '<span class="tag purple">' + I('lock') + 'Leadership</span>', '<span class="muted">Admins only</span>'],
+            ].map(([c, n, v, e]) => `<tr><td><div class="center">${I('folder', 'width="15" height="15" style="color:var(--muted)"')}<b>${c}</b><span class="muted sm-text">${n}</span></div></td><td>${v}</td><td class="sm-text">${e}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="padding:12px 16px;border-top:1px solid var(--border-2)" class="col">
+          <div class="alert info" style="font-size:12.5px;align-items:flex-start">${I('info')}<div class="d" style="margin:0">Admins always see every category. A restricted category is <b>hidden entirely</b> from people outside its groups: it doesn’t appear in lists, search, counts or direct links (404). Editors can change guidelines <b>only in categories whose <i>Edited by</i> group they belong to</b>; membership also grants visibility.</div></div>
+          <button class="btn" style="justify-content:center">${I('eye')}Preview the app as… <b style="margin-left:4px">Priya Shah (Viewer)</b></button>
+        </div>
+      </div>
+    </div>`;
+  return frame('m09', '09', 'Permission model: role matrix (what) + category visibility by group (which)', 'Persona: Alex · Admin (registered the company)', 'M4 Roles + M5 Access scoping', shell({ active: 'access', who: 'alex', crumbs: ['Acme Inc', 'Roles & access'], body }));
+}
+
+/* ======================================================================
+   10 — Accept invitation
+   ====================================================================== */
+function mockAcceptInvite() {
+  const inner = `<div class="screen"><div class="auth">
+    <div class="auth-left">
+      <div class="center" style="gap:10px"><div class="ws-logo" style="background:rgba(255,255,255,.18)">C</div><b style="font-size:16px">CRM Builder</b></div>
+      <div style="margin-top:auto">
+        <div style="font-size:34px;font-weight:700;line-height:1.2;max-width:460px">Every policy your team needs, always the latest version.</div>
+        <div style="opacity:.85;margin-top:14px;max-width:440px;line-height:1.6">See exactly what changed, acknowledge in one click, and never wonder which PDF is current.</div>
+      </div>
+      <div style="margin-top:48px;opacity:.7;font-size:12.5px">© CRM Builder</div>
+    </div>
+    <div class="auth-right">
+      <div style="width:400px">
+        <div class="center" style="gap:12px;margin-bottom:22px"><div class="ws-logo" style="width:44px;height:44px;font-size:18px">A</div><div><div class="muted sm-text">You’ve been invited to</div><div style="font-size:20px;font-weight:700">Acme Inc</div></div></div>
+        <div class="card card-b" style="display:flex;gap:10px;align-items:center;margin-bottom:20px;background:#fafbfc;box-shadow:none">${av('alex', 'sm')}<div class="sm-text"><b>Alex Morgan</b> invited you as a <span class="tag" style="height:20px">Viewer</span> in <b>Engineering</b><div class="muted" style="margin-top:3px">“Welcome aboard! Please review the guidelines in your first week.”</div></div></div>
+        <div class="label">Work email</div><div class="input" style="color:var(--text);background:#f7f8fa">${I('lock')}nina@acme.com</div>
+        <div class="label" style="margin-top:14px">Full name<span class="req">*</span></div><div class="input focus">Nina Petrova</div>
+        <div class="label" style="margin-top:14px">Create password<span class="req">*</span></div><div class="input" style="color:var(--text)">••••••••••••<span style="margin-left:auto">${I('eye')}</span></div>
+        <div class="center" style="margin-top:8px;gap:4px"><div class="progress blue grow" style="height:4px"><i style="width:100%"></i></div><div class="progress blue grow" style="height:4px"><i style="width:100%"></i></div><div class="progress blue grow" style="height:4px"><i style="width:100%"></i></div><div class="progress grow" style="height:4px"></div><span class="sm-text" style="margin-left:6px;color:var(--primary)">Strong</span></div>
+        <div class="center sm-text" style="margin-top:14px"><span class="checkbox on"></span>I agree to the Terms and Privacy Policy</div>
+        <button class="btn primary" style="width:100%;justify-content:center;height:40px;margin-top:18px">Join Acme Inc</button>
+        <div class="muted sm-text" style="text-align:center;margin-top:14px">Invitation expires in 6 days · Not you? <span style="color:var(--primary)">Decline</span></div>
+      </div>
+    </div>
+  </div></div>`;
+  return frame('m10', '10', 'Accept invitation: invitee sets their own password (admins never handle passwords)', 'Persona: Nina · invitee', 'M4 · Team & roles', inner);
+}
+
+/* ======================================================================
+   11 — Viewer library (restricted)
+   ====================================================================== */
+function mockViewerLibrary() {
+  // Viewer rows: only the current PUBLISHED version is ever exposed. No draft tags, no owner/ack stats, no review status.
+  const rows = [
+    ['pdf', 'Data Protection Policy', 'Security', 'v4', 'Retention reduced from 36 to 24 months', '2 days ago', false],
+    ['doc', 'Remote Work Policy', 'HR Policies', 'v3', 'Clarified home-office equipment stipend', '1 week ago', false],
+    ['pdf', 'Incident Response Runbook', 'Engineering', 'v2', 'New on-call escalation path', '3 days ago', false, true],
+    ['pdf', 'Brand Voice &amp; Tone', 'Brand', 'v5', 'Minor: updated logo clear-space rules', '3 days ago', true],
+    ['doc', 'Code of Conduct', 'HR Policies', 'v2', 'Added anti-retaliation section', '2 weeks ago', true],
+    ['xls', 'Expense Reimbursement', 'Finance', 'v1', 'Initial version', '4 months ago', true],
+  ];
+  const body = `
+    <div class="page-h">
+      <div><h1 class="h1">Guidelines</h1><div class="desc">17 guidelines shared with you.</div></div>
+    </div>
+    <div class="row" style="align-items:flex-start">
+      ${categoryPanel(true)}
+      <div class="col grow">
+      <div class="card" style="overflow:hidden">
+        <div style="display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border-2);align-items:center">
+          <div class="input" style="width:300px">${I('search')}Search guidelines</div>
+          <div style="display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;background:var(--primary-bg);color:var(--primary);font-weight:500">All</span><span style="padding:6px 12px;border-left:1px solid var(--border)">Needs my acknowledgment (3)</span><span style="padding:6px 12px;border-left:1px solid var(--border)">Done (14)</span></div>
+        </div>
+        <table class="t">
+          <thead><tr><th>Guideline</th><th>Version</th><th>Latest change</th><th>My acknowledgment</th><th>Updated</th><th></th></tr></thead>
+          <tbody>${rows.map(([t, n, cat, v, chg, upd, done, lock]) => `<tr>
+            <td><div class="doc">${fileIcon(t)}<div><div class="name">${n}</div><div class="meta">${lock ? I('lock') : I('folder')}${cat}</div></div></div></td>
+            <td><b>${v}</b></td>
+            <td class="sm-text" style="color:var(--text-2);max-width:270px;overflow:hidden;text-overflow:ellipsis">${chg}</td>
+            <td>${done ? `<span class="tag green">${I('check')}Done</span>` : `<button class="btn primary sm">${I('check')}Acknowledge</button>`}</td>
+            <td class="muted sm-text">${upd}</td>
+            <td style="width:44px"><span class="iconbtn" style="width:28px;height:28px">${I('more')}</span></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-b" style="border-style:dashed;background:#fcfcfd;box-shadow:none">
+        <b>What’s different from the Admin view (mock 02), enforced by the API, not just hidden in the UI</b>
+        <div class="row" style="margin-top:10px;font-size:13px;color:var(--text-2);line-height:1.5">
+          <div class="grow"><span class="tag red" style="margin-bottom:6px">Absent</span><br/><b>Leadership</b> category, unpublished guidelines (Parental Leave) and pending drafts (Remote Work v4) don’t appear at all: not in lists, counts, search or direct URLs (404).</div>
+          <div class="grow"><span class="tag amber" style="margin-bottom:6px">Removed</span><br/>“New guideline”, bulk select, Owner, Status/review date and team acknowledgment % columns. Row menu: Open · Download · History · Compare.</div>
+          <div class="grow"><span class="tag blue" style="margin-bottom:6px">Added</span><br/>“My acknowledgment” with one-click action, a “Needs my acknowledgment” filter, and the latest change note so people know <i>why</i> to re-read.</div>
+        </div>
+      </div>
+      </div>
+    </div>`;
+  return frame('m11', '11', 'Same page, Viewer permissions: only permitted categories and published versions', 'Persona: Priya · Viewer', 'M4 + M5', shell({ active: 'guidelines', who: 'priya', crumbs: ['Acme Inc', 'Guidelines'], body }));
+}
+
+/* ======================================================================
+   12 — Mobile
+   ====================================================================== */
+function mockMobile() {
+  const phoneTop = (title, back) => `<div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="m-top">${back ? I('left', 'width="22" height="22"') : '<div class="ws-logo" style="width:28px;height:28px;font-size:13px">A</div>'}<b style="font-size:16px">${title}</b><span style="margin-left:auto;color:var(--text-2)">${I('search', 'width="20" height="20"')}</span></div>`;
+  const tabbar = (on) => `<div class="m-tabbar">${[['home', 'Home', 3], ['file', 'Guidelines'], ['bell', 'Updates'], ['user', 'Me']].map(([i, l, b]) => `<div class="${on === l ? 'on' : ''}">${I(i)}${l}${b ? `<span class="b">${b}</span>` : ''}</div>`).join('')}</div>`;
+  const p1 = `<div class="phone"><div class="phone-in">${phoneTop('Home')}
+    <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
+      <div style="font-size:20px;font-weight:700">Hi Priya 👋</div>
+      <div class="alert warn" style="padding:10px 12px">${I('warn')}<div class="d" style="margin:0"><b>3 guidelines</b> need your acknowledgment</div></div>
+      ${[['pdf', 'Data Protection Policy', 'v4 · Material change', 'Due in 5 days'], ['doc', 'Remote Work Policy', 'v3 · Updated 1 week ago', 'Due in 2 days'], ['pdf', 'Incident Response Runbook', 'v2 · Engineering', 'Due in 12 days']].map(([t, n, m, d]) => `
+        <div class="card" style="padding:12px"><div class="doc">${fileIcon(t)}<div class="grow"><div class="name" style="font-size:14px">${n}</div><div class="meta">${m}</div></div></div>
+        <div class="between" style="margin-top:10px"><span class="muted sm-text">${I('clock', 'width="12" height="12"')} ${d}</span><button class="btn primary sm">Review</button></div></div>`).join('')}
+    </div>${tabbar('Home')}</div></div>`;
+  const p2 = `<div class="phone"><div class="phone-in">${phoneTop('Data Protection Policy', true)}
+    <div style="padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:hidden">
+      <div class="center" style="flex-wrap:wrap;gap:6px"><span class="tag green">Published</span><span class="tag blue">v4</span><span class="tag">Security</span></div>
+      <div class="card" style="padding:12px;font-size:13px;line-height:1.5"><b>What changed</b><div style="color:var(--text-2);margin-top:4px">Reduced retention of customer personal data from 36 to 24 months.</div><span class="btn link sm-text" style="margin-top:6px;font-weight:500">Compare with v3 →</span></div>
+      <div class="pdf-page" style="padding:18px;flex:1;overflow:hidden"><div style="font-weight:700;margin-bottom:10px">Data Protection Policy</div><div class="skel"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:94%"></div><div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:85%"></div></div>
+    </div>
+    <div style="padding:12px 14px 22px;background:#fff;border-top:1px solid var(--border)"><button class="btn primary" style="width:100%;justify-content:center;height:44px">${I('check')}I have read v4</button></div>
+    </div></div>`;
+  const inner = `<div class="screen" style="align-items:center;justify-content:center;gap:70px;background:linear-gradient(180deg,#eef1f6,#e3e7ef)">
+    ${p1}${p2}
+    <div style="width:380px;font-size:14px;line-height:1.6;color:var(--text-2)">
+      <div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:10px">Responsive by default</div>
+      <ul style="padding-left:18px;margin:0">
+        <li>Below 768px the sidebar becomes a bottom tab bar; tables become cards.</li>
+        <li>The primary action (<b>Acknowledge</b>) is a sticky, thumb-reachable button.</li>
+        <li>Admin-heavy screens (roles matrix, bulk actions) show a “best on desktop” hint rather than a cramped table.</li>
+        <li>Today at 390px the user email wraps one letter per line and the table is cut off (see “current state” screenshot).</li>
+      </ul>
+    </div>
+  </div>`;
+  return frame('m12', '12', 'Mobile: members acknowledge from their phone', 'Persona: Priya · Viewer', 'M1 · UX', inner);
+}
+
+/* ======================================================================
+   13 — Pending invitations with Brevo delivery status
+   ====================================================================== */
+function mockPendingInvites() {
+  const st = {
+    delivered: `<span class="tag green">${I('check')}Delivered</span>`,
+    queued: `<span class="tag amber">${I('clock')}Queued · retry 2 of 5</span>`,
+    bounced: `<span class="tag red">${I('warn')}Bounced</span>`,
+    sent: `<span class="tag blue">${I('send')}Sent</span>`,
+  };
+  const rows = [
+    ['nina@acme.com', 'Viewer', 'Engineering', 'alex', '2 hours ago', 'delivered', 'in 7 days', ''],
+    ['omar@acme.com', 'Viewer', 'Engineering', 'alex', '2 hours ago', 'delivered', 'in 7 days', ''],
+    ['li.wei@acme.com', 'Viewer', 'Engineering', 'alex', '2 hours ago', 'queued', 'in 7 days', 'Brevo returned 503 · next try in 2 min'],
+    ['dana.w@acme.con', 'Editor', 'HR', 'sam', 'Yesterday', 'bounced', 'in 6 days', 'Hard bounce: domain “acme.con” does not exist'],
+    ['kai@acme.com', 'Editor', 'Finance', 'sam', '3 days ago', 'sent', 'in 4 days', 'Sent · awaiting delivery report'],
+  ];
+  const body = `
+    <div class="page-h">
+      <div><h1 class="h1">Team</h1><div class="desc">People in Acme Inc and what they can do.</div></div>
+      <div class="actions"><button class="btn">${I('users')}Manage groups</button><button class="btn primary">${I('send')}Invite members</button></div>
+    </div>
+    <div class="alert warn" style="margin-bottom:16px">${I('warn')}
+      <div class="grow"><div class="t">1 invitation couldn’t be delivered</div><div class="d">dana.w@acme.con bounced (the domain doesn’t exist). Correct the address and resend.</div></div>
+      <button class="btn primary sm">Fix &amp; resend</button>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div style="padding:0 16px;display:flex;align-items:center;border-bottom:1px solid var(--border)">
+        <div class="tabs" style="margin:0;border:none"><div class="tab">Members<span class="n">24</span></div><div class="tab active">Pending invitations<span class="n">5</span></div></div>
+        <div class="center" style="margin-left:auto;padding:10px 0">
+          <div style="display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:13px"><span style="padding:6px 12px;background:var(--primary-bg);color:var(--primary);font-weight:500">Open (5)</span><span style="padding:6px 12px;border-left:1px solid var(--border)">Needs attention (2)</span><span style="padding:6px 12px;border-left:1px solid var(--border)">Expired (1)</span><span style="padding:6px 12px;border-left:1px solid var(--border)">Revoked</span></div>
+        </div>
+      </div>
+      <table class="t">
+        <thead><tr><th>Invitee</th><th>Role</th><th>Groups</th><th>Invited by</th><th>Sent</th><th>Delivery <span class="muted" style="font-weight:400">(via Brevo)</span></th><th>Expires</th><th></th></tr></thead>
+        <tbody>${rows.map(([e, r, g, by, sent, stt, exp, note]) => `<tr style="${stt === 'bounced' ? 'background:#fffafa' : ''}">
+          <td><div class="center"><div class="avatar" style="background:#e5e6eb;color:var(--text-2)">${I('mail', 'width="14" height="14"')}</div><div><div style="font-weight:600">${e}</div>${note ? `<div class="sm-text" style="color:${stt === 'bounced' ? 'var(--red)' : 'var(--muted)'}">${note}</div>` : '<div class="muted sm-text">Not yet accepted</div>'}</div></div></td>
+          <td><span class="tag ${r === 'Editor' ? 'blue' : ''}">${r}</span></td>
+          <td class="sm-text">${g}</td>
+          <td><div class="center">${av(by, 'sm')}<span class="sm-text">${PEOPLE[by].name.split(' ')[0]}</span></div></td>
+          <td class="muted sm-text">${sent}</td>
+          <td>${st[stt]}</td>
+          <td class="muted sm-text">${exp}</td>
+          <td><div class="center" style="justify-content:flex-end">${stt === 'bounced' ? '<button class="btn sm primary">Fix &amp; resend</button>' : '<button class="btn sm">Resend</button>'}<span class="iconbtn" style="width:28px;height:28px">${I('more')}</span></div></td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div class="card card-b grow" style="font-size:13px;line-height:1.55">
+        <b>How delivery status works</b>
+        <div style="color:var(--text-2);margin-top:6px">Invites are queued with the invitation itself, then sent through Brevo by a background worker. Brevo webhooks report back: <b>Sent → Delivered</b>, or <b>Bounced / Blocked</b>. If Brevo is briefly unavailable the email waits in the queue and retries automatically. Nothing is lost.</div>
+      </div>
+      <div class="card card-b" style="width:420px;font-size:13px;line-height:1.55">
+        <b>Row menu</b>
+        <div style="color:var(--text-2);margin-top:6px">Resend (issues a new link; the old one stops working) · Copy invite link · Change role/groups · <span style="color:var(--red)">Revoke</span>. Resends are rate-limited to 3 per invite per day.</div>
+      </div>
+    </div>`;
+  return frame('m13', '13', 'Pending invitations with email delivery status (Brevo webhooks)', 'Persona: Alex · Admin (registered the company)', 'M4 · Team & roles (Brevo)', shell({ active: 'team', who: 'alex', crumbs: ['Acme Inc', 'Team', 'Pending invitations'], body, invited: 5 }));
+}
+
+/* ======================================================================
+   14 — Invitation email (sent via Brevo)
+   ====================================================================== */
+function mockInviteEmail() {
+  const inner = `<div class="screen" style="background:#eef0f4;padding:28px 40px;gap:28px;align-items:flex-start">
+    <div style="flex:1;display:flex;flex-direction:column;gap:0;min-width:0">
+      <div class="card" style="border-radius:12px 12px 0 0;padding:14px 20px;font-size:13px;line-height:1.8">
+        <div style="font-size:17px;font-weight:650;margin-bottom:4px">Alex Morgan invited you to join Acme Inc</div>
+        <div><span class="muted" style="display:inline-block;width:74px">From</span><b>Acme Inc via CRM Builder</b> <span class="muted">&lt;no-reply@crmbuilder.app&gt;</span></div>
+        <div><span class="muted" style="display:inline-block;width:74px">Reply-to</span>alex@acme.com</div>
+        <div><span class="muted" style="display:inline-block;width:74px">To</span>nina@acme.com</div>
+        <div class="center" style="margin-top:4px"><span class="tag green">${I('check')}SPF pass</span><span class="tag green">${I('check')}DKIM pass</span><span class="tag green">${I('check')}DMARC pass</span><span class="muted sm-text">sent via Brevo transactional API · tag: invitation</span></div>
+      </div>
+      <div style="background:#f6f7f9;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:28px 0;display:flex;justify-content:center;height:668px;overflow:hidden">
+        <div style="width:600px">
+          <div class="center" style="justify-content:center;margin-bottom:18px"><div class="ws-logo" style="width:30px;height:30px;font-size:13px">A</div><b style="font-size:15px">Acme Inc</b></div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:34px 40px">
+            <div style="font-size:22px;font-weight:700;line-height:1.3">You’re invited to join <span style="color:var(--primary)">Acme Inc</span> on CRM Builder</div>
+            <p style="color:var(--text-2);line-height:1.6;margin:14px 0">Alex Morgan (alex@acme.com) has invited you as a <b>Viewer</b> in the <b>Engineering</b> group. You’ll be able to read and acknowledge the company’s guidelines.</p>
+            <div style="border-left:3px solid var(--primary-border);background:#f7f9ff;padding:10px 14px;border-radius:6px;color:var(--text-2);font-size:13.5px;line-height:1.55">“Welcome aboard! Please review the guidelines in your first week.”<div class="muted sm-text" style="margin-top:4px">Alex Morgan</div></div>
+            <div style="text-align:center;margin:26px 0 18px"><span class="btn primary" style="height:44px;padding:0 28px;font-size:15px">Accept invitation</span></div>
+            <p class="muted sm-text" style="line-height:1.6;margin:0">This invitation expires on <b>8 Dec 2026</b> and can only be used once. If the button doesn’t work, paste this link into your browser:<br/><span style="color:var(--primary);word-break:break-all">https://app.crmbuilder.app/invite/6f1c…a93e</span></p>
+          </div>
+          <p class="muted" style="font-size:12px;line-height:1.6;text-align:center;margin-top:16px">Didn’t expect this? You can safely ignore this email. No account is created until you accept.<br/>CRM Builder · sent on behalf of Acme Inc</p>
+        </div>
+      </div>
+    </div>
+    <div style="width:380px;flex:none;display:flex;flex-direction:column;gap:14px">
+      <div class="card card-b" style="font-size:13px;line-height:1.6">
+        <b style="font-size:14px">Design notes</b>
+        <ul style="padding-left:18px;margin:8px 0 0;color:var(--text-2)">
+          <li>Subject names a <b>person</b> and the <b>company</b>: people open invites from colleagues, not from tools.</li>
+          <li><b>Reply-to</b> is the inviter, so questions go to a human, not a no-reply inbox.</li>
+          <li>One clear CTA; the plain link is there as a fallback. <b>Click tracking is off</b> so the token isn’t rewritten through a tracking domain.</li>
+          <li>States role, group and expiry up front, so nothing surprises them on the accept page (mock 10).</li>
+          <li>600px table-based layout, inline CSS, a plain-text alternative, and readable in dark mode.</li>
+        </ul>
+      </div>
+      <div class="card card-b" style="font-size:12.5px;line-height:1.6">
+        <b style="font-size:14px">Plain-text part</b>
+        <pre style="margin:8px 0 0;white-space:pre-wrap;font-family:'DejaVu Sans Mono',monospace;font-size:11.5px;color:var(--text-2);background:#fafbfc;border:1px solid var(--border-2);border-radius:8px;padding:10px">Alex Morgan invited you to join Acme Inc on
+CRM Builder as a Viewer (Engineering).
+
+"Welcome aboard! Please review the
+guidelines in your first week."
+
+Accept: https://app.crmbuilder.app/invite/6f1c…a93e
+Expires 8 Dec 2026. Single use.</pre>
+      </div>
+      <div class="muted sm-text" style="line-height:1.5">Sender domain shown is illustrative. Use your own authenticated domain in Brevo.</div>
+    </div>
+  </div>`;
+  return frame('m14', '14', 'Invitation email (rendered by the app, delivered by Brevo)', 'Recipient: Nina · invitee', 'M4 · Team & roles (Brevo)', inner);
+}
+
+document.getElementById('root').innerHTML = [
+  mockHome(), mockLibrary(), mockDetail(), mockVersions(), mockCompare(), mockPublish(),
+  mockTeam(), mockInvite(), mockAccess(), mockAcceptInvite(), mockViewerLibrary(), mockMobile(),
+  mockPendingInvites(), mockInviteEmail(),
+].join('');
+</script>
+</body>
+</html>

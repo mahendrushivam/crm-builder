@@ -1,0 +1,54 @@
+@tailwind components;
+@tailwind utilities;
+
+/* Tailwind preflight is disabled (antd provides its own reset), so reset the body margin that left
+   an 8px white frame around the app. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #f5f6f8;
+}
+
+/* Visible keyboard focus for links and custom clickable elements (antd handles its own controls). */
+a:focus-visible,
+[role='button']:focus-visible,
+[role='link']:focus-visible {
+  outline: 2px solid #2f54eb;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+/* WCAG AA for small tag text. antd's preset tags use the -7 shade, which is only 2.7–3.6:1 on the
+   tinted background for gold, orange and green. Use darker shades (≥ 5.4:1). */
+.ant-tag.ant-tag-gold {
+  color: #874d00;
+}
+.ant-tag.ant-tag-orange {
+  color: #873800;
+}
+.ant-tag.ant-tag-green {
+  color: #237804;
+}
+
+/* Nav section labels ("COMPANY"), as in the mocks. */
+.ant-menu-item-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.log
+npm-debug.log*
+.DS_Store
+server/uploads/*
+!server/uploads/.gitkeep
+*.tsbuildinfo
+client/vite.config.d.ts
+client/storybook-static/
+server/uploads-test/
+server/uploads-e2e/

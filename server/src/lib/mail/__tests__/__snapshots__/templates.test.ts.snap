@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`invitation email (mock 14) > renders the HTML part (600px table layout, one call to action) 1`] = `
+"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+</head>
+<body style="margin:0;padding:0;background:#f1f3f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2329;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f6;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+<tr><td align="center" style="padding-bottom:16px;">
+<span style="display:inline-block;width:32px;height:32px;line-height:32px;border-radius:8px;background:#4f46e5;color:#ffffff;font-weight:700;text-align:center;vertical-align:middle;">A</span>
+<span style="font-size:17px;font-weight:700;vertical-align:middle;padding-left:8px;">Acme Inc</span>
+</td></tr>
+<tr><td style="background:#ffffff;border:1px solid #e3e6eb;border-radius:12px;padding:36px 40px;">
+<h1 style="margin:0 0 16px;font-size:26px;line-height:34px;">You’re invited to join <span style="color:#2d54e6;">Acme Inc</span> on CRM Builder</h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:24px;">Alex Morgan (alex@acme.com) has invited you as a <strong>Viewer</strong>. You&#39;ll be able to read and acknowledge the company&#39;s guidelines.</p>
+<div style="margin:20px 0;padding:12px 16px;border-left:3px solid #aab8f5;background:#f6f7fb;border-radius:4px;">
+<div style="font-size:15px;line-height:22px;color:#374151;">“Welcome aboard! Please review the guidelines in your first week.”</div>
+<div style="font-size:13px;color:#6b7280;padding-top:4px;">Alex Morgan</div>
+</div>
+<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:24px auto;"><tr><td style="border-radius:8px;background:#2d54e6;">
+<a href="https://app.example.test/invite/abc123" style="display:inline-block;padding:12px 28px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">Accept invitation</a>
+</td></tr></table>
+<p style="margin:0;font-size:13px;line-height:20px;color:#6b7280;">This invitation expires on <strong>8 Dec 2026</strong> and can only be used once. If the button doesn’t work, paste this link into your browser:<br><a href="https://app.example.test/invite/abc123" style="color:#2d54e6;word-break:break-all;">https://app.example.test/invite/abc123</a></p>
+</td></tr>
+<tr><td align="center" style="padding:20px 24px;font-size:13px;line-height:20px;color:#6b7280;">Didn’t expect this? You can safely ignore this email. No account is created until you accept.<br>CRM Builder · sent on behalf of Acme Inc</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>"
+`;
